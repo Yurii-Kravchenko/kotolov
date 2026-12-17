@@ -1,0 +1,347 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Котолов</title>
+<meta name="claude:search" content="Гра-колекція, де фотографують або знімають на відео справжніх котів, дають їм імена та збирають картки, як у Pokémon GO. Є види забарвлень, рідкість, досвід, рівні й досягнення. Інтерфейс українською.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: шапка з рівнем, три вкладки, сітка карток, велика кнопка камери знизу */
+:root{--bg:#eef1f8;--card:#fff;--ink:#17203d;--mute:#5d6783;--line:#d5dbea;--accent:#ffa01f;--on-accent:#231400;--bad:#b3261e;
+--r0:#6d7690;--r1:#1d8a57;--r2:#1f6fd1;--r3:#8a45c9;--r4:#b86a00;
+--head:"Unbounded",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1428;--card:#1a213d;--ink:#eef1fb;--mute:#a3accb;--line:#303a60;--bad:#ff8a80;--r0:#a3accb;--r1:#55d598;--r2:#6db2ff;--r3:#cf9bff;--r4:#ffc14d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1428;--card:#1a213d;--ink:#eef1fb;--mute:#a3accb;--line:#303a60;--bad:#ff8a80;--r0:#a3accb;--r1:#55d598;--r2:#6db2ff;--r3:#cf9bff;--r4:#ffc14d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 150px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--head);text-wrap:balance;margin:0}
+h1{font-size:28px;font-weight:800}h2{font-size:18px;font-weight:500}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lvl{font:500 14px var(--head)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .5s}
+nav{display:flex;gap:6px;margin:18px 0 14px;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 10px;color:var(--mute);font:800 15px var(--body);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--r2);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{background:var(--card);color:var(--ink);border:2px solid var(--c);border-radius:14px;padding:6px 6px 10px;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.cat img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block}
+.cat b{display:block;margin-top:6px;overflow-wrap:anywhere;font-family:var(--head);font-size:14px;font-weight:500}
+.cat small{color:var(--c);font-weight:800}
+.slot{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:12px;text-align:center;min-width:0}
+.slot.got{border:2px solid var(--c)}
+.slot svg{width:64px;height:64px;fill:var(--line)}
+.slot.got svg{fill:var(--c)}
+.slot b{display:block;font-size:14px}.slot small{color:var(--c);font-weight:800}
+.empty{text-align:center;padding:32px 12px;border:2px dashed var(--line);border-radius:18px}
+.empty svg{width:96px;height:96px;fill:var(--accent)}
+.goal{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.goal.no{opacity:.65}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;gap:4px}
+.btn{font:800 16px var(--body);border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px;cursor:pointer}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.shoot{width:min(100%,360px);padding:14px;font-size:18px}
+.link{background:none;border:0;color:var(--mute);font:600 14px var(--body);text-decoration:underline;cursor:pointer}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(440px,calc(100% - 24px));max-height:92%;padding:16px}
+dialog::backdrop{background:rgba(5,8,20,.7)}
+.view{position:relative}
+.view img{width:100%;max-height:45vh;object-fit:cover;border-radius:12px;display:block}
+.view.scan::after{content:"";position:absolute;inset:18%;border:4px solid var(--accent);border-radius:50%;animation:aim 1.1s ease-in-out infinite alternate}
+@keyframes aim{to{inset:30%}}
+@media (prefers-reduced-motion:reduce){.view.scan::after{animation:none}}
+.col{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:4px}
+input[type=text],select{font:600 16px var(--body);padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.chip{padding:5px 12px;font-size:14px}
+.err{color:var(--bad);font-weight:800}
+.cat:disabled{opacity:.55;cursor:default}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="top"><h1>Котолов</h1><span class="lvl" id="lvl"></span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <p class="mute" id="stats">Відкриваю колекцію…</p>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-tab="cats" aria-selected="true">Мої коти</button>
+    <button role="tab" data-tab="dex">Види</button>
+    <button role="tab" data-tab="goals">Досягнення</button>
+  </nav>
+  <main id="main"></main>
+  <p class="mute" id="where" style="margin-top:16px"></p>
+</div>
+
+<div class="dock">
+  <button class="btn main shoot" id="shoot">📷 Зловити кота</button>
+  <div class="row"><button class="link" id="gallery">фото з галереї</button><button class="link" id="video">знайти котів у відео</button></div>
+</div>
+<input type="file" accept="image/*" capture="environment" id="camIn" hidden>
+<input type="file" accept="image/*" id="galIn" hidden>
+<input type="file" accept="video/*" id="vidIn" hidden>
+<dialog id="dlg"></dialog>
+
+<script>
+const RAR=[["Звичайний",10],["Незвичайний",20],["Рідкісний",40],["Епічний",60],["Легендарний",100]];
+const COATS={tabby:["Смугастий",0],black:["Чорний",0],bicolor:["Двоколірний",0],ginger:["Рудий",1],grey:["Сірий",1],white:["Білий",1],siamese:["Сіамський окрас",2],calico:["Триколірний",2],tortie:["Черепаховий",3],unusual:["Дивовижний",4]};
+const ICON='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6l14 12q8-3 16 0L54 6q4 16 2 28c-2 15-12 23-24 23S10 49 8 34Q6 22 10 6z"/></svg>';
+const $=s=>document.querySelector(s);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,cls,fn){const b=el("button","btn "+(cls||""),text);b.type="button";b.onclick=fn;return b}
+
+/* сховище: хмара (приватно для кожного гравця) + локальний запас */
+let cloud=null,cloudCats=[],localCats=[],tab="cats",ready=false;
+let idb=null;
+function openLocal(){return new Promise(res=>{try{const r=indexedDB.open("kotolov",1);r.onupgradeneeded=()=>r.result.createObjectStore("cats",{keyPath:"id"});r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function local(mode,fn){return new Promise((res,rej)=>{if(!idb)return rej(new Error("nostore"));const t=idb.transaction("cats",mode),q=fn(t.objectStore("cats"));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+function cats(){const m=new Map();[...localCats,...cloudCats].forEach(c=>{if(c&&COATS[c.coat]&&String(c.img).startsWith("data:image/jpeg;base64,"))m.set(c.id,c)});return[...m.values()].sort((a,b)=>b.at-a.at)}
+async function saveCat(c){
+  if(cloud){try{await cloud.doc(c.id).set(c);cloudCats=[...cloudCats.filter(x=>x.id!==c.id),c];
+    if(localCats.some(x=>x.id===c.id)){await local("readwrite",s=>s.delete(c.id));localCats=localCats.filter(x=>x.id!==c.id)}return}catch(e){}}
+  try{await local("readwrite",s=>s.put(c))}catch(e){where("Не вдалося зберегти надовго: кіт зникне після закриття сторінки.")}
+  localCats=[...localCats.filter(x=>x.id!==c.id),c];cloudCats=cloudCats.filter(x=>x.id!==c.id);
+  if(idb)where("Частина котів збережена лише на цьому пристрої.");
+}
+async function removeCat(id){
+  if(cloud&&cloudCats.some(c=>c.id===id))await cloud.doc(id).delete();
+  try{await local("readwrite",s=>s.delete(id))}catch(e){}
+  cloudCats=cloudCats.filter(c=>c.id!==id);localCats=localCats.filter(c=>c.id!==id);
+}
+function where(t){$("#where").textContent=t}
+
+/* рахунок */
+function score(list){
+  const seen=new Set();let xp=0;
+  [...list].reverse().forEach(c=>{xp+=RAR[COATS[c.coat][1]][1];if(!seen.has(c.coat)){seen.add(c.coat);xp+=25}});
+  return{xp,seen};
+}
+function goals(list){const s=score(list).seen,n=list.length;return[
+  ["Перший кіт","Зловіть одного кота",n>=1],["Дворовий дослідник","5 котів у колекції",n>=5],["Котячий пастух","15 котів у колекції",n>=15],
+  ["Чорна смуга","Чорний і смугастий",s.has("black")&&s.has("tabby")],["Сонячний улов","Зловіть рудого",s.has("ginger")],
+  ["На щастя","Зловіть триколірного",s.has("calico")],["Половина атласу","5 видів забарвлення",s.size>=5],["Повний атлас","Усі 10 видів",s.size>=10]]}
+
+function card(c){
+  const r=COATS[c.coat][1],b=el("button","cat");b.type="button";b.style.setProperty("--c",`var(--r${r})`);
+  const i=el("img");i.src=c.img;i.alt="Кіт "+c.name;
+  b.append(i,el("b",null,c.name),el("small",null,RAR[r][0]),el("div","mute",COATS[c.coat][0]));
+  b.onclick=()=>details(c);return b;
+}
+function render(){
+  const list=cats(),{xp,seen}=score(list),m=$("#main");
+  if(ready){$("#lvl").textContent="Рівень "+(Math.floor(xp/100)+1);$("#fill").style.width=(xp%100)+"%";
+  $("#stats").textContent=`Котів: ${list.length}. Видів: ${seen.size} із 10. До наступного рівня ${100-xp%100} XP.`}
+  m.textContent="";
+  if(tab==="cats"){
+    if(!list.length){const d=el("div","empty");d.innerHTML=ICON;d.append(el("h2",null,ready?"Тут поки жодного кота":"Шукаю ваших котів…"));
+      if(ready)d.append(el("p","mute","Вийдіть у двір, знайдіть кота і натисніть «Зловити кота». Не лякайте і не чіпайте незнайомих тварин."));m.append(d)}
+    else{const g=el("div","grid");list.forEach(c=>g.append(card(c)));m.append(g)}
+  }else if(tab==="dex"){
+    const g=el("div","grid");
+    for(const[k,[n,r]]of Object.entries(COATS)){const d=el("div","slot"+(seen.has(k)?" got":""));d.style.setProperty("--c",`var(--r${r})`);d.innerHTML=ICON;
+      d.append(el("b",null,n),el("small",null,RAR[r][0]),el("div","mute",seen.has(k)?"Спіймано: "+list.filter(c=>c.coat===k).length:"Ще не спіймано"));g.append(d)}
+    m.append(g);
+  }else goals(list).forEach(([n,t,ok])=>{const d=el("div","goal"+(ok?"":" no")),x=el("div");x.append(el("b",null,n),el("div","mute",t));d.append(x,el("b",null,ok?"✓":"—"));m.append(d)});
+}
+
+const dlg=$("#dlg");
+let job=0;
+dlg.addEventListener("close",()=>{job++});
+function openDlg(){dlg.textContent="";if(!dlg.open)dlg.showModal()}
+function photo(src,alt){const v=el("div","view"),i=el("img");i.src=src;i.alt=alt;v.append(i);return v}
+function field(text,control){const l=el("label",null,text);l.append(control);return l}
+function textInput(id,val,max,ph){const i=el("input");i.type="text";i.id=id;i.value=val;i.maxLength=max;i.placeholder=ph||"";return i}
+
+/* фото або кадр → стиснутий JPEG, щоб уміщався в один запис */
+function compress(src,w,h){
+  let side=800,q=.78,out;
+  do{const k=Math.min(1,side/Math.max(w,h)),c=document.createElement("canvas");
+    c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+    out=c.toDataURL("image/jpeg",q);side-=100;q-=.05}while(out.length>180000&&side>200);
+  return out;
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();return compress(img,img.width,img.height)}
+  finally{URL.revokeObjectURL(url)}
+}
+const samplePromise=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null);
+
+async function catchCat(file){
+  if(!file)return;
+  openDlg();const my=++job;dlg.append(el("h2",null,"Відкриваю фото…"));
+  let img;
+  try{img=await shrink(file)}catch(e){if(my!==job)return;openDlg();dlg.append(el("p","err","Це фото не відкривається. Спробуйте інше, у форматі JPEG або PNG."),btn("Закрити","",()=>dlg.close()));return}
+  if(my!==job)return;
+  checkPhoto(img,my);
+}
+const RULES='Приймай лише кота, якого гравець сам зняв наживо. Відхиляй: меми (підписи чи великий текст на картинці, відомі коти з мемів, реакційні картинки, колажі, стікери), скриншоти та записи екрана (елементи інтерфейсу, водяні знаки, логотипи соцмереж), фото чи відео з екрана або з паперу, малюнки, мультфільми, згенеровані чи сильно відредаговані зображення, іграшки, фігурки, інших тварин. Якщо сумніваєшся, відхиляй.';
+const COAT_HELP='"coat": одне з '+Object.keys(COATS).join(",")+' (bicolor = двоколірний, зокрема чорно-білий; calico = триколірний; tortie = черепаховий; unusual = сфінкс або дуже рідкісний вигляд). "names": 3 смішні або милі українські імена під вигляд кота.';
+function failDlg(title,text,retry){
+  openDlg();const c=el("div","col");
+  if(retry)c.append(btn(retry[0],"main",retry[1]));
+  c.append(btn("Закрити","",()=>dlg.close()));
+  dlg.append(el("h2",null,title),el("p","mute",text),c);
+}
+function sampleProblem(e){
+  return e?.code==="not_granted"?"Без дозволу на перевірку фото котів додати не можна.":e?.code==="rate_limited"?"Забагато перевірок поспіль або вичерпано ліміт. Спробуйте пізніше.":"Перевірка не вдалася. Перевірте зв’язок і спробуйте ще раз.";
+}
+async function checkPhoto(img,my){
+  openDlg();const v=photo(img,"Ваше фото");v.classList.add("scan");
+  dlg.append(el("h2",null,"Придивляюся до кота…"),v);
+  const sample=await samplePromise;
+  if(my!==job)return;
+  if(!sample)return failDlg("Перевірка недоступна","Коти додаються лише після перевірки фото. Увійдіть у Claude і відкрийте гру знову.");
+  try{
+    const ans=await sample.json('Це фото з гри, де колекціонують справжніх живих котів. '+RULES+' Відповідай лише JSON: {"isCat":boolean,"seen":"коротко, чому прийнято чи відхилено","coat":"...","names":["..."]}. '+COAT_HELP,{images:dataBlob(img)});
+    if(my!==job)return;
+    if(ans.isCat!==true)return notCat(img,String(ans.seen||""));
+    form(img,ans,"");
+  }catch(e){if(my===job)failDlg("Не вдалося перевірити",sampleProblem(e),e?.code==="not_granted"?null:["Спробувати ще раз",()=>checkPhoto(img,++job)])}
+}
+
+/* відео → кадри → листи по 4 кадри, щоб перевірити все одним запитом */
+function once(target,ev,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>done(rej),ms),ok=()=>done(res),bad=()=>done(rej);
+  function done(f){clearTimeout(t);target.removeEventListener(ev,ok);target.removeEventListener("error",bad);f(new Error(ev))}
+  target.addEventListener(ev,ok);target.addEventListener("error",bad)})}
+async function readFrames(file,count,progress){
+  const url=URL.createObjectURL(file),v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.preload="auto";
+  try{
+    const loaded=once(v,"loadeddata",20000);v.src=url;v.load();
+    v.play().then(()=>v.pause()).catch(()=>{});
+    await loaded;v.pause();
+    if(!isFinite(v.duration)||!v.videoWidth)throw new Error("video");
+    const frames=[];
+    for(let i=0;i<count;i++){
+      if(!progress(i+1))break;
+      const seeked=once(v,"seeked",8000);v.currentTime=v.duration*(i+.5)/count;await seeked;
+      frames.push(compress(v,v.videoWidth,v.videoHeight));
+    }
+    return frames;
+  }finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url)}
+}
+async function sheet(frames,first){
+  const c=document.createElement("canvas");c.width=c.height=1100;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,1100,1100);
+  for(let i=0;i<frames.length;i++){
+    const img=new Image();img.src=frames[i];await img.decode();
+    const k=Math.min(550/img.width,550/img.height),w=img.width*k,h=img.height*k,ox=(i%2)*550,oy=Math.floor(i/2)*550;
+    x.drawImage(img,ox+(550-w)/2,oy+(550-h)/2,w,h);
+    x.fillStyle="#ffa01f";x.fillRect(ox,oy,64,48);x.fillStyle="#000";x.font="bold 30px sans-serif";x.fillText(String(first+i),ox+14,oy+35);
+  }
+  return dataBlob(c.toDataURL("image/jpeg",.85));
+}
+async function catchVideo(file){
+  if(!file)return;
+  openDlg();const my=++job,h=el("h2",null,"Дивлюся відео…"),note=el("p","mute","");
+  dlg.append(h,note,btn("Скасувати","",()=>dlg.close()));
+  const sample=await samplePromise;
+  if(my!==job)return;
+  const lim=sample&&await sample.limits().catch(()=>null);
+  if(my!==job)return;
+  if(!lim?.images)return failDlg("Перевірка недоступна","Коти додаються лише після перевірки. Увійдіть у Claude і відкрийте гру знову.");
+  const sheetsN=Math.max(1,Math.min(3,lim.images.maxCount||1));
+  let frames;
+  try{frames=await readFrames(file,sheetsN*4,i=>{note.textContent=`Беру кадр ${i} з ${sheetsN*4}`;return my===job})}
+  catch(e){if(my===job)failDlg("Відео не відкривається","Спробуйте коротше відео у форматі MP4.");return}
+  if(my!==job)return;
+  h.textContent="Шукаю котів у кадрах…";note.textContent="Це може тривати до хвилини.";
+  await checkFrames(sample,frames,my);
+}
+async function checkFrames(sample,frames,my){
+  try{
+    const sheets=[];for(let i=0;i<frames.length;i+=4)sheets.push(await sheet(frames.slice(i,i+4),i+1));
+    const ans=await sample.json('Це пронумеровані кадри одного відео з гри, де колекціонують справжніх живих котів (номер у жовтому квадраті, його додала гра). '+RULES+' Якщо все відео є мемом, нарізкою з інтернету чи записом екрана, не приймай жодного кадру. Кожного окремого кота назви лише раз і вибери кадр, де його видно найкраще. Відповідай лише JSON: {"cats":[{"frame":1,"coat":"...","names":["..."]}],"reason":"коротко, якщо котів не прийнято"}. '+COAT_HELP,{images:sheets});
+    if(my!==job)return;
+    const found=(Array.isArray(ans.cats)?ans.cats:[]).filter(c=>frames[c?.frame-1]).map(c=>({img:frames[c.frame-1],ans:c,added:false}));
+    if(!found.length)return failDlg("Котів не знайдено",ans.reason?String(ans.reason):"У кадрах немає живого кота. Зніміть його ближче й довше.",["Вибрати інше відео",()=>{dlg.close();$("#vidIn").click()}]);
+    picker(found);
+  }catch(e){if(my===job)failDlg("Не вдалося перевірити",sampleProblem(e),e?.code==="not_granted"?null:["Спробувати ще раз",()=>{const n=++job;openDlg();dlg.append(el("h2",null,"Шукаю котів у кадрах…"));checkFrames(sample,frames,n)}])}
+}
+function picker(found){
+  openDlg();const g=el("div","grid col");g.style.display="grid";
+  found.forEach((f,i)=>{const b=el("button","cat");b.type="button";b.style.setProperty("--c","var(--line)");b.disabled=f.added;
+    const im=el("img");im.src=f.img;im.alt="Знайдений кіт "+(i+1);b.append(im,el("b",null,f.added?"Уже в колекції":"Додати"));
+    b.onclick=()=>form(f.img,f.ans,"",{found,item:f});g.append(b)});
+  dlg.append(el("h2",null,"Знайдено котів: "+found.length),g,btn("Готово","",()=>dlg.close()));
+}
+function dataBlob(u){const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
+function notCat(img,seen){
+  openDlg();const c=el("div","col");
+  c.append(btn("Зняти ще раз","main",()=>{dlg.close();$("#camIn").click()}),btn("Закрити","",()=>dlg.close()));
+  dlg.append(el("h2",null,"Такого кота не зарахувати"),photo(img,"Ваше фото"),el("p","mute",seen||"Потрібен живий кіт, знятий вами. Меми та скриншоти не підходять."),c);
+}
+function form(img,ans,note,from){
+  openDlg();const c=el("div","col");
+  const name=textInput("name","",24,"Наприклад, Барон Пиріжок");
+  const sel=el("select");sel.id="coat";
+  sel.append(new Option("Виберіть забарвлення",""));
+  for(const[k,[n,r]]of Object.entries(COATS))sel.append(new Option(`${n} (${RAR[r][0].toLowerCase()})`,k));
+  if(ans&&COATS[ans.coat])sel.value=ans.coat;
+  const chips=el("div","row");
+  (Array.isArray(ans?.names)?ans.names.slice(0,3):[]).forEach(n=>chips.append(btn(String(n).slice(0,24),"chip",()=>{name.value=String(n).slice(0,24)})));
+  const place=textInput("place","",60,"Двір біля метро, лавка…");
+  const err=el("p","err");err.setAttribute("role","alert");
+  const save=btn("Додати в колекцію","main",async()=>{
+    const n=name.value.trim();
+    if(!n){err.textContent="Дайте коту ім’я.";name.focus();return}
+    if(!sel.value){err.textContent="Виберіть забарвлення.";sel.focus();return}
+    save.disabled=true;
+    const before=score(cats()).xp;
+    await saveCat({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,coat:sel.value,place:place.value.trim(),img,at:Date.now()});
+    if(from)from.item.added=true;
+    render();reward(img,n,sel.value,score(cats()).xp-before,from);
+  });
+  c.append(field("Ім’я",name),chips,field("Забарвлення",sel),field("Де зустріли (необов’язково)",place),err,save,btn(from?"Назад до знахідок":"Відпустити","",()=>from?picker(from.found):dlg.close()));
+  dlg.append(el("h2",null,"Новий кіт!"));
+  if(note)dlg.append(el("p","mute",note));
+  dlg.append(photo(img,"Ваше фото"),c);
+}
+function reward(img,name,coat,gain,from){
+  openDlg();const c=el("div","col");
+  c.append(el("p",null,`${COATS[coat][0]}, ${RAR[COATS[coat][1]][0].toLowerCase()}. +${gain} XP`),btn("Чудово","main",()=>from?picker(from.found):dlg.close()));
+  dlg.append(el("h2",null,name+" тепер у колекції"),photo(img,"Кіт "+name),c);
+}
+function details(cat){
+  openDlg();const c=el("div","col"),name=textInput("rename",cat.name,24),err=el("p","err");
+  let sure=false;
+  const del=btn("Відпустити кота","",async()=>{
+    if(!sure){sure=true;del.textContent="Точно відпустити? Натисніть ще раз";return}
+    try{await removeCat(cat.id);render();dlg.close()}catch(e){err.textContent="Не вдалося видалити. Перевірте зв’язок і спробуйте ще раз."}
+  });
+  const d=new Date(cat.at).toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"});
+  c.append(el("p","mute",`${COATS[cat.coat][0]}. Спіймано ${d}${cat.place?", "+cat.place:""}.`),field("Ім’я",name),
+    btn("Зберегти ім’я","main",async()=>{const n=name.value.trim();if(!n){err.textContent="Ім’я не може бути порожнім.";return}await saveCat({...cat,name:n});render();dlg.close()}),
+    del,err,btn("Закрити","",()=>dlg.close()));
+  dlg.append(el("h2",null,cat.name),photo(cat.img,"Кіт "+cat.name),c);
+}
+
+$("#shoot").onclick=()=>$("#camIn").click();
+$("#gallery").onclick=()=>$("#galIn").click();
+$("#video").onclick=()=>$("#vidIn").click();
+$("#vidIn").onchange=e=>{const f=e.target.files[0];e.target.value="";catchVideo(f)};
+["camIn","galIn"].forEach(id=>$("#"+id).onchange=e=>{const f=e.target.files[0];e.target.value="";catchCat(f)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));render()});
+
+(async()=>{
+  render();
+  await openLocal();
+  try{localCats=await local("readonly",s=>s.getAll())}catch(e){}
+  const offline=()=>{ready=true;where("Колекція зберігається лише на цьому пристрої.");render()};
+  if(!window.claude?.use)return offline();
+  const timer=setTimeout(offline,10000);
+  try{
+    const[db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    const id=db&&user&&await user.id();
+    if(!id){clearTimeout(timer);return offline()}
+    cloud=db.collection("data/users/"+id);
+    cloud.onSnapshot(s=>{clearTimeout(timer);cloudCats=s.docs.map(d=>({...d.data(),id:d.id}));ready=true;where("Вашу колекцію бачите лише ви.");render()},
+      ()=>{clearTimeout(timer);cloud=null;offline()});
+  }catch(e){clearTimeout(timer);offline()}
+})();
+</script>
+
+</body></html>
